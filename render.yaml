@@ -1,0 +1,38 @@
+# Blueprint Render - TOUT en plan GRATUIT. Region : Francfort.
+# Optionnel : tu peux aussi creer les 2 services a la main dans le tableau de bord.
+services:
+  - type: web
+    name: bi-saas-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS
+        sync: false   # a saisir dans Render : URL du frontend, ex. https://bi-saas-web.onrender.com
+
+  - type: web
+    name: bi-saas-web
+    runtime: static
+    plan: free
+    branch: main
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: VITE_API_URL
+        sync: false   # a saisir dans Render : URL du backend, ex. https://bi-saas-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
